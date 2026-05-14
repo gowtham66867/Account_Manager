@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Account Manager — Agent Harness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%); }
+        .card-glow { box-shadow: 0 0 30px rgba(99, 102, 241, 0.1); }
+        .pulse-dot { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .agent-card:hover { transform: translateY(-2px); transition: all 0.2s; }
+        .status-badge { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen font-sans text-white">
+    <!-- Header -->
+    <header class="border-b border-white/10 backdrop-blur-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold">AI Account Manager</h1>
+                    <p class="text-xs text-gray-400">Multi-Agent Harness v0.1.0</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="system-status" class="flex items-center gap-2 px-3 py-1.5 bg-green-500/10 border border-green-500/30 rounded-full">
+                    <span class="w-2 h-2 bg-green-400 rounded-full pulse-dot"></span>
+                    <span class="text-sm text-green-400">System Healthy</span>
+                </div>
+                <a href="/docs" target="_blank" class="text-sm text-gray-400 hover:text-white transition">API Docs</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Agent Status Cards -->
+        <section class="mb-10">
+            <h2 class="text-lg font-semibold text-gray-300 mb-4">Agent Fleet</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="agent-cards">
+                <!-- Account Manager -->
+                <div class="agent-card bg-white/5 border border-white/10 rounded-xl p-6 card-glow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                        </div>
+                        <span id="am-status" class="status-badge px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">idle</span>
+                    </div>
+                    <h3 class="font-semibold text-white mb-1">Account Manager Agent</h3>
+                    <p class="text-sm text-gray-400 mb-3">Replaces human AM role entirely</p>
+                    <div class="space-y-1 text-xs text-gray-500">
+                        <div class="flex justify-between"><span>Playbook Engine</span><span class="text-green-400">Active</span></div>
+                        <div class="flex justify-between"><span>Health Scoring</span><span class="text-green-400">Active</span></div>
+                        <div class="flex justify-between"><span>Diagnostics</span><span class="text-green-400">Active</span></div>
+                        <div class="flex justify-between"><span>Renewals</span><span class="text-green-400">Active</span></div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10 flex justify-between text-xs text-gray-500">
+                        <span>Runs: <span id="am-runs" class="text-white">0</span></span>
+                        <span>Errors: <span id="am-errors" class="text-white">0</span></span>
+                    </div>
+                </div>
+
+                <!-- QBR Agent -->
+                <div class="agent-card bg-white/5 border border-white/10 rounded-xl p-6 card-glow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                            </svg>
+                        </div>
+                        <span id="qbr-status" class="status-badge px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">idle</span>
+                    </div>
+                    <h3 class="font-semibold text-white mb-1">QBR Automation Agent</h3>
+                    <p class="text-sm text-gray-400 mb-3">Automates Quarterly Business Reviews</p>
+                    <div class="space-y-1 text-xs text-gray-500">
+                        <div class="flex justify-between"><span>RAG Status</span><span class="text-green-400">Active</span></div>
+                        <div class="flex justify-between"><span>P1/P2 Tracker</span><span class="text-green-400">Active</span></div>
+                        <div class="flex justify-between"><span>WoW Metrics</span><span class="text-green-400">Active</span></div>
+                        <div class="flex justify-between"><span>Strategic Insights</span><span class="text-green-400">Active</span></div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10 flex justify-between text-xs text-gray-500">
+                        <span>Runs: <span id="qbr-runs" class="text-white">0</span></span>
+                        <span>Errors: <span id="qbr-errors" class="text-white">0</span></span>
+                    </div>
+                </div>
+
+                <!-- GTM Agent -->
+                <div class="agent-card bg-white/5 border border-white/10 rounded-xl p-6 card-glow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-emerald-500/20 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                            </svg>
+                        </div>
+                        <span id="gtm-status" class="status-badge px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-400">idle</span>
+                    </div>
+                    <h3 class="font-semibold text-white mb-1">GTM Agent</h3>
+                    <p class="text-sm text-gray-400 mb-3">AI-first Go-To-Market motion</p>
+                    <div class="space-y-1 text-xs text-gray-500">
+                        <div class="flex justify-between"><span>Lead Generation</span><span class="text-green-400">Active</span></div>
+                        <div class="flex justify-between"><span>Campaigns</span><span class="text-green-400">Active</span></div>
+                        <div class="flex justify-between"><span>Outreach Seqs</span><span class="text-green-400">Active</span></div>
+                        <div class="flex justify-between"><span>Market Intel</span><span class="text-green-400">Active</span></div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10 flex justify-between text-xs text-gray-500">
+                        <span>Runs: <span id="gtm-runs" class="text-white">0</span></span>
+                        <span>Errors: <span id="gtm-errors" class="text-white">0</span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Orchestrator Command Center -->
+        <section class="mb-10">
+            <h2 class="text-lg font-semibold text-gray-300 mb-4">Command Center</h2>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-6 card-glow">
+                <div class="flex gap-4 mb-4">
+                    <input id="objective-input" type="text" placeholder="Enter an objective... e.g. 'Assess health for account acme-corp'" 
+                        class="flex-1 bg-white/5 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 transition">
+                    <button onclick="runObjective()" id="run-btn"
+                        class="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-lg font-medium transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Execute
+                    </button>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button onclick="quickAction('account/health', {account_id: 'acme-corp'})" class="px-3 py-1.5 text-xs bg-blue-500/20 text-blue-300 rounded-lg hover:bg-blue-500/30 transition">Health Check</button>
+                    <button onclick="quickAction('account/playbook', {account_id: 'acme-corp'})" class="px-3 py-1.5 text-xs bg-blue-500/20 text-blue-300 rounded-lg hover:bg-blue-500/30 transition">Run Playbook</button>
+                    <button onclick="quickAction('account/diagnostics', {account_id: 'acme-corp'})" class="px-3 py-1.5 text-xs bg-blue-500/20 text-blue-300 rounded-lg hover:bg-blue-500/30 transition">Diagnostics</button>
+                    <button onclick="quickAction('account/renewal-cycle', null, 'POST')" class="px-3 py-1.5 text-xs bg-blue-500/20 text-blue-300 rounded-lg hover:bg-blue-500/30 transition">Renewal Cycle</button>
+                    <button onclick="quickAction('qbr/generate', {account_id: 'acme-corp'})" class="px-3 py-1.5 text-xs bg-purple-500/20 text-purple-300 rounded-lg hover:bg-purple-500/30 transition">Generate QBR</button>
+                    <button onclick="quickAction('qbr/rag-status', {account_id: 'acme-corp'})" class="px-3 py-1.5 text-xs bg-purple-500/20 text-purple-300 rounded-lg hover:bg-purple-500/30 transition">RAG Status</button>
+                    <button onclick="quickAction('qbr/wow-metrics', {account_id: 'acme-corp'})" class="px-3 py-1.5 text-xs bg-purple-500/20 text-purple-300 rounded-lg hover:bg-purple-500/30 transition">WoW Metrics</button>
+                    <button onclick="quickAction('gtm/leads', {product: 'contently', segment: 'enterprise'})" class="px-3 py-1.5 text-xs bg-emerald-500/20 text-emerald-300 rounded-lg hover:bg-emerald-500/30 transition">Generate Leads</button>
+                    <button onclick="quickAction('gtm/campaign', {product: 'contently', segment: 'enterprise'})" class="px-3 py-1.5 text-xs bg-emerald-500/20 text-emerald-300 rounded-lg hover:bg-emerald-500/30 transition">Create Campaign</button>
+                    <button onclick="quickAction('gtm/full-cycle', {product: 'contently'})" class="px-3 py-1.5 text-xs bg-emerald-500/20 text-emerald-300 rounded-lg hover:bg-emerald-500/30 transition">Full GTM Cycle</button>
+                </div>
+
+                <!-- Output -->
+                <div id="output-container" class="hidden">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-gray-400">Response</span>
+                        <span id="response-time" class="text-xs text-gray-500"></span>
+                    </div>
+                    <div id="output" class="bg-black/50 border border-white/10 rounded-lg p-4 max-h-96 overflow-y-auto">
+                        <pre class="text-sm text-gray-300 font-mono"></pre>
+                    </div>
+                </div>
+
+                <!-- Loading -->
+                <div id="loading" class="hidden flex items-center gap-3 py-4">
+                    <div class="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+                    <span class="text-sm text-gray-400">Agents processing...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture Overview -->
+        <section class="mb-10">
+            <h2 class="text-lg font-semibold text-gray-300 mb-4">Architecture — Core Pillars</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white/5 border border-white/10 rounded-xl p-6">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center text-blue-400 font-bold text-sm">1</span>
+                        <h3 class="font-semibold">Replace AM Role with AI</h3>
+                    </div>
+                    <ul class="text-sm text-gray-400 space-y-1">
+                        <li>• Playbook engine from successful renewals</li>
+                        <li>• Citation vs clicks diagnostic metrics</li>
+                        <li>• AI-tracked content coverage</li>
+                        <li>• Scales across all accounts automatically</li>
+                    </ul>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-6">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center text-purple-400 font-bold text-sm">2</span>
+                        <h3 class="font-semibold">QBR Automation</h3>
+                    </div>
+                    <ul class="text-sm text-gray-400 space-y-1">
+                        <li>• RAG status dashboard</li>
+                        <li>• P1/P2 counts + delivered features</li>
+                        <li>• Week-over-week metrics</li>
+                        <li>• Elevates quarterly conversations</li>
+                    </ul>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-6">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 bg-emerald-500/20 rounded-lg flex items-center justify-center text-emerald-400 font-bold text-sm">3</span>
+                        <h3 class="font-semibold">AI-First GTM Motion</h3>
+                    </div>
+                    <ul class="text-sm text-gray-400 space-y-1">
+                        <li>• Replaces manual GTM processes</li>
+                        <li>• AI-powered lead generation</li>
+                        <li>• Automated outreach sequences</li>
+                        <li>• Campaign optimization loops</li>
+                    </ul>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-6">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 bg-amber-500/20 rounded-lg flex items-center justify-center text-amber-400 font-bold text-sm">4</span>
+                        <h3 class="font-semibold">Agent Harness</h3>
+                    </div>
+                    <ul class="text-sm text-gray-400 space-y-1">
+                        <li>• Multi-agent orchestrator with LLM planning</li>
+                        <li>• Async message bus (pub/sub)</li>
+                        <li>• Tool registration pattern</li>
+                        <li>• Parallel execution with dependency resolution</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Message Bus Activity -->
+        <section class="mb-10">
+            <h2 class="text-lg font-semibold text-gray-300 mb-4">Message Bus Activity</h2>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-6">
+                <div id="messages-list" class="space-y-2 max-h-60 overflow-y-auto">
+                    <p class="text-sm text-gray-500 italic">No messages yet. Execute an action to see inter-agent communication.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-6 text-center text-sm text-gray-500">
+        <p>AI Account Manager — Multi-Agent Harness v0.1.0</p>
+    </footer>
+
+    <script>
+        const BASE = window.location.origin;
+
+        async function fetchAgentStates() {
+            try {
+                const res = await fetch(`${BASE}/agents`);
+                const data = await res.json();
+                
+                if (data.account_manager) {
+                    document.getElementById('am-status').textContent = data.account_manager.status;
+                    document.getElementById('am-runs').textContent = data.account_manager.run_count;
+                    document.getElementById('am-errors').textContent = data.account_manager.error_count;
+                }
+                if (data.qbr_agent) {
+                    document.getElementById('qbr-status').textContent = data.qbr_agent.status;
+                    document.getElementById('qbr-runs').textContent = data.qbr_agent.run_count;
+                    document.getElementById('qbr-errors').textContent = data.qbr_agent.error_count;
+                }
+                if (data.gtm_agent) {
+                    document.getElementById('gtm-status').textContent = data.gtm_agent.status;
+                    document.getElementById('gtm-runs').textContent = data.gtm_agent.run_count;
+                    document.getElementById('gtm-errors').textContent = data.gtm_agent.error_count;
+                }
+            } catch(e) {
+                console.error('Failed to fetch agent states:', e);
+            }
+        }
+
+        async function fetchMessages() {
+            try {
+                const res = await fetch(`${BASE}/messages?limit=20`);
+                const data = await res.json();
+                const container = document.getElementById('messages-list');
+                
+                if (data.length === 0) return;
+                
+                container.innerHTML = data.reverse().map(msg => `
+                    <div class="flex items-center gap-3 text-xs p-2 bg-black/30 rounded-lg">
+                        <span class="text-indigo-400 font-mono">${msg.source_agent}</span>
+                        <span class="text-gray-600">→</span>
+                        <span class="text-amber-400 font-mono">${msg.topic}</span>
+                        <span class="text-gray-600 ml-auto">${new Date(msg.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                `).join('');
+            } catch(e) {}
+        }
+
+        async function runObjective() {
+            const input = document.getElementById('objective-input');
+            const objective = input.value.trim();
+            if (!objective) return;
+
+            showLoading();
+            const startTime = Date.now();
+
+            try {
+                const res = await fetch(`${BASE}/run`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ objective })
+                });
+                const data = await res.json();
+                showOutput(data, Date.now() - startTime);
+            } catch(e) {
+                showOutput({error: e.message}, Date.now() - startTime);
+            }
+
+            fetchAgentStates();
+            fetchMessages();
+        }
+
+        async function quickAction(endpoint, body, method='POST') {
+            showLoading();
+            const startTime = Date.now();
+
+            try {
+                const opts = { method, headers: {'Content-Type': 'application/json'} };
+                if (body) opts.body = JSON.stringify(body);
+                const res = await fetch(`${BASE}/${endpoint}`, opts);
+                const data = await res.json();
+                showOutput(data, Date.now() - startTime);
+            } catch(e) {
+                showOutput({error: e.message}, Date.now() - startTime);
+            }
+
+            fetchAgentStates();
+            fetchMessages();
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('output-container').classList.add('hidden');
+        }
+
+        function showOutput(data, ms) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('output-container').classList.remove('hidden');
+            document.getElementById('response-time').textContent = `${(ms/1000).toFixed(1)}s`;
+            document.querySelector('#output pre').textContent = JSON.stringify(data, null, 2);
+        }
+
+        // Allow Enter key
+        document.getElementById('objective-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') runObjective();
+        });
+
+        // Poll states every 5s
+        fetchAgentStates();
+        setInterval(fetchAgentStates, 5000);
+        setInterval(fetchMessages, 5000);
+    </script>
+</body>
+</html>
