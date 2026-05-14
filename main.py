@@ -140,9 +140,9 @@ def agents():
 
     table.add_row(
         "AccountManagerAgent",
-        "Replaces human AM",
+        "Empowers human AM",
         "health, playbook, diagnostics, renewals",
-        "#1: Fully replace AM role with AI",
+        "#1: Empower AM role with AI",
     )
     table.add_row(
         "QBRAgent",

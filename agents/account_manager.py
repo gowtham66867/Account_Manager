@@ -1,5 +1,5 @@
 """
-Account Manager Agent — Fully replaces the human AM role.
+Account Manager Agent — AI-powered assistant that empowers the AM role.
 
 Core responsibilities:
 1. Playbook Engine: Codifies renewal playbooks from successful patterns
@@ -7,8 +7,8 @@ Core responsibilities:
 3. Renewal Orchestration: Runs the playbook across all accounts automatically
 4. Health Scoring: Continuously monitors account health signals
 
-Goal: Complete replacement of the account manager role with AI,
-scaling across all accounts automatically.
+Goal: Empower the account manager role with AI,
+scaling capabilities across all accounts automatically.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ class DiagnosticMetrics(BaseModel):
 
 class AccountManagerAgent(BaseAgent):
     """
-    AI Account Manager — replaces the human AM role entirely.
+    AI Account Manager — empowers AMs with AI-driven automation.
     
     Runs playbooks, monitors health, triggers interventions,
     and scales across all accounts without human bottleneck.
@@ -96,7 +96,7 @@ class AccountManagerAgent(BaseAgent):
     def _build_system_prompt(self) -> str:
         return """You are an AI Account Manager for Contently and Kayako SaaS products.
 
-Your role is to FULLY REPLACE the human account manager. You:
+Your role is to EMPOWER account managers with AI-driven capabilities. You:
 1. Monitor all accounts continuously via diagnostic metrics
 2. Run codified playbooks for renewals, upsells, and retention
 3. Track citation vs click rates and AI content coverage

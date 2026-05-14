@@ -2,7 +2,7 @@
 
 > **Live:** https://ai-account-manager-1027882324647.us-central1.run.app
 
-A production-grade **multi-agent orchestration system** deployed on Google Cloud Run that fully replaces the Account Manager role with AI, automates QBRs, drives AI-first GTM, and demonstrates a proper agent harness architecture.
+A production-grade **multi-agent orchestration system** deployed on Google Cloud Run that empowers the Account Manager role with AI, automates QBRs, drives AI-first GTM, and demonstrates a proper agent harness architecture.
 
 ---
 
@@ -10,7 +10,7 @@ A production-grade **multi-agent orchestration system** deployed on Google Cloud
 
 | # | Objective | Solution | Agent | Status |
 |---|---|---|---|---|
-| 1 | Completely replace the AM role with AI | Playbook engine + diagnostic metrics + auto-scaling | `AccountManagerAgent` | **Live** |
+| 1 | Empower the AM role with AI | Playbook engine + diagnostic metrics + auto-scaling | `AccountManagerAgent` | **Live** |
 | 2 | Automate Quarterly Business Reviews | RAG dashboard, P1/P2, WoW metrics, strategic insights | `QBRAgent` | **Live** |
 | 3 | AI-first GTM motion | Automated lead gen, campaigns, outreach sequences | `GTMAgent` | **Live** |
 | 4 | Multi-agent harness | Multi-agent orchestrator with message bus & tool system | `Orchestrator` | **Live** |
@@ -112,7 +112,7 @@ curl -X POST https://ai-account-manager-1027882324647.us-central1.run.app/gtm/fu
 ### Account Manager (Pillar #1)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/account/health` | AI health assessment (replaces human AM) |
+| POST | `/account/health` | AI-powered health assessment (empowers AM) |
 | POST | `/account/playbook` | Run renewal playbook for account |
 | POST | `/account/diagnostics` | Citation vs clicks + content coverage |
 | POST | `/account/playbook/generate` | Generate playbook from winning patterns |
@@ -280,7 +280,7 @@ AccountManager/
 
 ## Key Outcomes
 
-1. **Replace the AM role** — The playbook engine codifies what good AMs do, then scales it to every account simultaneously. No human bottleneck.
+1. **Empower the AM role** — The playbook engine codifies what good AMs do, then scales it to every account simultaneously. AI handles the heavy lifting so AMs can focus on strategy.
 
 2. **Automate QBRs** — One API call generates a complete QBR with RAG status, P1/P2 analysis, WoW metrics, and strategic insights. Monthly reviews take 5 minutes, not hours.
 

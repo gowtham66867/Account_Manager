@@ -148,7 +148,7 @@ async def run_objective(request: ObjectiveRequest):
 
 @app.post("/account/health")
 async def assess_account_health(request: AccountRequest):
-    """Assess health for an account (replaces AM health check)."""
+    """Assess health for an account (empowers AM with AI health check)."""
     agent = orchestrator.agents.get("account_manager")
     if not agent:
         raise HTTPException(status_code=503, detail="Account Manager agent not available")
