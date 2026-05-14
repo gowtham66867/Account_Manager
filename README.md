@@ -68,11 +68,57 @@ result = await orchestrator.run_objective(
 
 **URL:** https://ai-account-manager-1027882324647.us-central1.run.app
 
-**Dashboard:** Interactive UI with agent status, command center, and message bus viewer
-
 **API Docs:** https://ai-account-manager-1027882324647.us-central1.run.app/docs
 
-### Quick Test
+---
+
+## Using the Dashboard
+
+Open the live URL in your browser. The dashboard has 4 sections:
+
+### Agent Status Cards
+The top row shows the 3 AI agents — Account Manager, QBR, and GTM — with live status (`idle` / `running` / `error`), run counts, and error counts. These refresh automatically every 5 seconds. No action needed.
+
+### Command Center
+This is where you interact with the system. Two options:
+
+**Quick Action Buttons** — One-click pre-configured actions:
+
+- **Health Check** — AI analyzes account health, risk score, and recommendations
+- **Run Playbook** — Executes a renewal playbook with multi-step actions
+- **Diagnostics** — Computes citation vs click rates, AI content coverage %
+- **Renewal Cycle** — Scales playbook across all accounts
+- **Generate QBR** — Full Quarterly Business Review with RAG status, P1/P2, WoW metrics
+- **RAG Status** — Red/Amber/Green health classification
+- **WoW Metrics** — Week-over-week trend analysis
+- **Generate Leads** — AI finds and scores enterprise leads
+- **Create Campaign** — Builds a multi-channel outreach campaign
+- **Full GTM Cycle** — End-to-end: ICP → leads → outreach → optimization
+
+Click any button and wait 5–15 seconds. The AI response appears in the Response box below.
+
+**Free-text Input** — Type any objective in plain English and click Execute. Examples:
+- `Assess health for account acme-corp`
+- `Generate a QBR for enterprise account delta-tech`
+- `Create a lead generation campaign for kayako targeting mid-market`
+
+The orchestrator decomposes the objective, delegates to the right agents, and returns aggregated results.
+
+### Architecture — Core Pillars
+A static overview of the 4 system pillars. No interaction needed.
+
+### Message Bus Activity
+Shows real-time inter-agent communication after any action. Proves the agents coordinate via pub/sub messaging.
+
+### How Data Works
+
+The agents are **live** — every response is generated in real-time by Gemini 2.0 Flash. The AI reasons about accounts, produces health scores, writes playbooks, and generates leads on the fly. No hardcoded data.
+
+However, there is **no real CRM connected** yet. The agents simulate account data based on the system prompts. When connected to real data sources (Salesforce, Zendesk, Google Analytics), the same agents would use actual metrics instead of AI-generated scenarios.
+
+---
+
+### Quick Test (API)
 
 ```bash
 # Check system health
